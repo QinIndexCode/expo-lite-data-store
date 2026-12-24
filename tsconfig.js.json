@@ -6,8 +6,8 @@
     "rootDir": "./src",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "target": "es2015",
-    "downlevelIteration": true,
+    "target": "es2020",
+    "importHelpers": true,
     "tsBuildInfoFile": "./.tsbuildinfo.esm"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
