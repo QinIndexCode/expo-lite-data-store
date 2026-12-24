@@ -6,8 +6,8 @@
     "rootDir": "./src",
     "module": "CommonJS",
     "moduleResolution": "node",
-    "target": "es2015",
-    "downlevelIteration": true,
+    "target": "es2020",
+    "importHelpers": true,
     "tsBuildInfoFile": "./.tsbuildinfo.cjs"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
