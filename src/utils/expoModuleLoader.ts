@@ -108,7 +108,9 @@ const getRuntimeRequire = (): RuntimeRequire | undefined => {
     if (isRuntimeRequire(resolvedRequire)) {
       return resolvedRequire;
     }
-  } catch {}
+  } catch {
+    // Sandboxed, CSP-restricted, or strict Hermes runtimes may forbid dynamic Function().
+  }
 
   return undefined;
 };

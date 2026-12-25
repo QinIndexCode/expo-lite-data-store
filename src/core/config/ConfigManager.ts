@@ -159,57 +159,126 @@ export class ConfigManager {
     logger.success('Configuration loaded successfully');
   }
 
+  private static readonly VALID_SORT_METHODS: ReadonlySet<LiteStoreConfig['sortMethods']> = new Set([
+    'default',
+    'fast',
+    'counting',
+    'merge',
+    'slow',
+  ]);
+
+  private parseEnvInt(name: string, raw: string, min: number): number | undefined {
+    const trimmed = raw.trim();
+    const parsed = Number(trimmed);
+    if (trimmed === '' || !Number.isInteger(parsed) || parsed < min) {
+      logger.warn(`[ConfigManager] Ignoring invalid ${name} environment value: "${raw}"`);
+      return undefined;
+    }
+    return parsed;
+  }
+
+  private parseEnvFloat(name: string, raw: string, min: number): number | undefined {
+    const trimmed = raw.trim();
+    const parsed = Number(trimmed);
+    if (trimmed === '' || !Number.isFinite(parsed) || parsed < min) {
+      logger.warn(`[ConfigManager] Ignoring invalid ${name} environment value: "${raw}"`);
+      return undefined;
+    }
+    return parsed;
+  }
+
   private mergeConfigFromEnvironment(baseConfig: LiteStoreConfig): LiteStoreConfig {
+    if (typeof process === 'undefined' || !process.env) {
+      return baseConfig;
+    }
+
+    const env = process.env;
     const envConfig: DeepPartial<LiteStoreConfig> = {};
 
-    if (process.env.LITE_STORE_CHUNK_SIZE) {
-      envConfig.chunkSize = parseInt(process.env.LITE_STORE_CHUNK_SIZE, 10);
+    if (env.LITE_STORE_CHUNK_SIZE) {
+      const parsed = this.parseEnvInt('LITE_STORE_CHUNK_SIZE', env.LITE_STORE_CHUNK_SIZE, 1);
+      if (parsed !== undefined) {
+        envConfig.chunkSize = parsed;
+      }
     }
-    if (process.env.LITE_STORE_STORAGE_FOLDER) {
-      envConfig.storageFolder = process.env.LITE_STORE_STORAGE_FOLDER;
+    if (env.LITE_STORE_STORAGE_FOLDER) {
+      envConfig.storageFolder = env.LITE_STORE_STORAGE_FOLDER;
     }
-    if (process.env.LITE_STORE_SORT_METHODS) {
-      envConfig.sortMethods = process.env.LITE_STORE_SORT_METHODS as LiteStoreConfig['sortMethods'];
+    if (env.LITE_STORE_SORT_METHODS) {
+      const rawSortMethod = env.LITE_STORE_SORT_METHODS as LiteStoreConfig['sortMethods'];
+      if (ConfigManager.VALID_SORT_METHODS.has(rawSortMethod)) {
+        envConfig.sortMethods = rawSortMethod;
+      } else {
+        logger.warn(`[ConfigManager] Ignoring invalid LITE_STORE_SORT_METHODS environment value: "${rawSortMethod}"`);
+      }
     }
-    if (process.env.LITE_STORE_TIMEOUT) {
-      envConfig.timeout = parseInt(process.env.LITE_STORE_TIMEOUT, 10);
+    if (env.LITE_STORE_TIMEOUT) {
+      const parsed = this.parseEnvInt('LITE_STORE_TIMEOUT', env.LITE_STORE_TIMEOUT, 0);
+      if (parsed !== undefined) {
+        envConfig.timeout = parsed;
+      }
     }
 
-    if (process.env.LITE_STORE_ENCRYPTION_KEY_ITERATIONS) {
-      envConfig.encryption = envConfig.encryption || {};
-      envConfig.encryption.keyIterations = parseInt(process.env.LITE_STORE_ENCRYPTION_KEY_ITERATIONS, 10);
-    }
-
-    if (process.env.LITE_STORE_PERFORMANCE_MAX_CONCURRENT_OPERATIONS) {
-      envConfig.performance = envConfig.performance || {};
-      envConfig.performance.maxConcurrentOperations = parseInt(
-        process.env.LITE_STORE_PERFORMANCE_MAX_CONCURRENT_OPERATIONS,
-        10
+    if (env.LITE_STORE_ENCRYPTION_KEY_ITERATIONS) {
+      const parsed = this.parseEnvInt(
+        'LITE_STORE_ENCRYPTION_KEY_ITERATIONS',
+        env.LITE_STORE_ENCRYPTION_KEY_ITERATIONS,
+        1
       );
+      if (parsed !== undefined) {
+        envConfig.encryption = envConfig.encryption || {};
+        envConfig.encryption.keyIterations = parsed;
+      }
     }
-    if (process.env.LITE_STORE_PERFORMANCE_MEMORY_WARNING_THRESHOLD) {
-      envConfig.performance = envConfig.performance || {};
-      envConfig.performance.memoryWarningThreshold = parseFloat(
-        process.env.LITE_STORE_PERFORMANCE_MEMORY_WARNING_THRESHOLD
+
+    if (env.LITE_STORE_PERFORMANCE_MAX_CONCURRENT_OPERATIONS) {
+      const parsed = this.parseEnvInt(
+        'LITE_STORE_PERFORMANCE_MAX_CONCURRENT_OPERATIONS',
+        env.LITE_STORE_PERFORMANCE_MAX_CONCURRENT_OPERATIONS,
+        1
       );
+      if (parsed !== undefined) {
+        envConfig.performance = envConfig.performance || {};
+        envConfig.performance.maxConcurrentOperations = parsed;
+      }
+    }
+    if (env.LITE_STORE_PERFORMANCE_MEMORY_WARNING_THRESHOLD) {
+      const parsed = this.parseEnvFloat(
+        'LITE_STORE_PERFORMANCE_MEMORY_WARNING_THRESHOLD',
+        env.LITE_STORE_PERFORMANCE_MEMORY_WARNING_THRESHOLD,
+        0
+      );
+      if (parsed !== undefined) {
+        envConfig.performance = envConfig.performance || {};
+        envConfig.performance.memoryWarningThreshold = parsed;
+      }
     }
 
-    if (process.env.LITE_STORE_CACHE_MAX_SIZE) {
-      envConfig.cache = envConfig.cache || {};
-      envConfig.cache.maxSize = parseInt(process.env.LITE_STORE_CACHE_MAX_SIZE, 10);
+    if (env.LITE_STORE_CACHE_MAX_SIZE) {
+      const parsed = this.parseEnvInt('LITE_STORE_CACHE_MAX_SIZE', env.LITE_STORE_CACHE_MAX_SIZE, 1);
+      if (parsed !== undefined) {
+        envConfig.cache = envConfig.cache || {};
+        envConfig.cache.maxSize = parsed;
+      }
     }
-    if (process.env.LITE_STORE_CACHE_DEFAULT_EXPIRY) {
-      envConfig.cache = envConfig.cache || {};
-      envConfig.cache.defaultExpiry = parseInt(process.env.LITE_STORE_CACHE_DEFAULT_EXPIRY, 10);
+    if (env.LITE_STORE_CACHE_DEFAULT_EXPIRY) {
+      const parsed = this.parseEnvInt('LITE_STORE_CACHE_DEFAULT_EXPIRY', env.LITE_STORE_CACHE_DEFAULT_EXPIRY, 0);
+      if (parsed !== undefined) {
+        envConfig.cache = envConfig.cache || {};
+        envConfig.cache.defaultExpiry = parsed;
+      }
     }
 
-    if (process.env.LITE_STORE_AUTO_SYNC_ENABLED) {
+    if (env.LITE_STORE_AUTO_SYNC_ENABLED) {
       envConfig.autoSync = envConfig.autoSync || {};
-      envConfig.autoSync.enabled = process.env.LITE_STORE_AUTO_SYNC_ENABLED === 'true';
+      envConfig.autoSync.enabled = env.LITE_STORE_AUTO_SYNC_ENABLED === 'true';
     }
-    if (process.env.LITE_STORE_AUTO_SYNC_INTERVAL) {
-      envConfig.autoSync = envConfig.autoSync || {};
-      envConfig.autoSync.interval = parseInt(process.env.LITE_STORE_AUTO_SYNC_INTERVAL, 10);
+    if (env.LITE_STORE_AUTO_SYNC_INTERVAL) {
+      const parsed = this.parseEnvInt('LITE_STORE_AUTO_SYNC_INTERVAL', env.LITE_STORE_AUTO_SYNC_INTERVAL, 1);
+      if (parsed !== undefined) {
+        envConfig.autoSync = envConfig.autoSync || {};
+        envConfig.autoSync.interval = parsed;
+      }
     }
 
     return this.mergeConfig(baseConfig, envConfig);
@@ -218,7 +287,9 @@ export class ConfigManager {
   private mergeConfigFromFile(baseConfig: LiteStoreConfig): LiteStoreConfig {
     try {
       const isReactNative =
-        typeof window !== 'undefined' || typeof navigator !== 'undefined' || process.env.NODE_ENV === 'test';
+        typeof window !== 'undefined' ||
+        typeof navigator !== 'undefined' ||
+        (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test');
 
       if (isReactNative) {
         try {

@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "declarationDir": "dist/types",
+    "declaration": false,
     "outDir": "dist/js",
     "rootDir": "./src",
     "module": "ESNext",

@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "declarationDir": "dist/types",
+    "declaration": false,
     "outDir": "dist/cjs",
     "rootDir": "./src",
     "module": "CommonJS",
