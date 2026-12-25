@@ -226,4 +226,99 @@ describe('ConfigManager', () => {
       unsubscribe();
     });
   });
+
+  describe('environment variable hardening', () => {
+    const envKeys = [
+      'LITE_STORE_CHUNK_SIZE',
+      'LITE_STORE_SORT_METHODS',
+      'LITE_STORE_TIMEOUT',
+      'LITE_STORE_ENCRYPTION_KEY_ITERATIONS',
+      'LITE_STORE_PERFORMANCE_MAX_CONCURRENT_OPERATIONS',
+      'LITE_STORE_PERFORMANCE_MEMORY_WARNING_THRESHOLD',
+      'LITE_STORE_CACHE_MAX_SIZE',
+      'LITE_STORE_CACHE_DEFAULT_EXPIRY',
+      'LITE_STORE_AUTO_SYNC_INTERVAL',
+    ] as const;
+
+    const savedEnv: Record<string, string | undefined> = {};
+    const savedProcess = globalThis.process;
+
+    beforeEach(() => {
+      for (const key of envKeys) {
+        savedEnv[key] = process.env[key];
+        delete process.env[key];
+      }
+    });
+
+    afterEach(() => {
+      Object.defineProperty(globalThis, 'process', {
+        value: savedProcess,
+        configurable: true,
+        writable: true,
+      });
+      for (const key of envKeys) {
+        if (savedEnv[key] === undefined) {
+          delete process.env[key];
+        } else {
+          process.env[key] = savedEnv[key];
+        }
+      }
+    });
+
+    it('loads defaults when globalThis.process is undefined', () => {
+      Object.defineProperty(globalThis, 'process', {
+        value: undefined,
+        configurable: true,
+        writable: true,
+      });
+
+      ConfigManager.resetInstance();
+      const instance = ConfigManager.getInstance();
+
+      expect(instance.getConfig().chunkSize).toBe(defaultConfig.chunkSize);
+      expect(instance.getConfig().sortMethods).toBe(defaultConfig.sortMethods);
+    });
+
+    it('ignores invalid numeric and enum environment variables instead of producing NaN', () => {
+      process.env.LITE_STORE_CHUNK_SIZE = 'abc';
+      process.env.LITE_STORE_SORT_METHODS = 'bogus';
+      process.env.LITE_STORE_TIMEOUT = '-1';
+      process.env.LITE_STORE_ENCRYPTION_KEY_ITERATIONS = '12abc';
+      process.env.LITE_STORE_PERFORMANCE_MAX_CONCURRENT_OPERATIONS = '0';
+      process.env.LITE_STORE_PERFORMANCE_MEMORY_WARNING_THRESHOLD = 'NaN';
+      process.env.LITE_STORE_CACHE_MAX_SIZE = 'bad';
+      process.env.LITE_STORE_CACHE_DEFAULT_EXPIRY = 'Infinity';
+      process.env.LITE_STORE_AUTO_SYNC_INTERVAL = '0';
+
+      ConfigManager.resetInstance();
+      const config = ConfigManager.getInstance().getConfig();
+
+      expect(config.chunkSize).toBe(defaultConfig.chunkSize);
+      expect(config.sortMethods).toBe(defaultConfig.sortMethods);
+      expect(config.timeout).toBe(defaultConfig.timeout);
+      expect(config.encryption.keyIterations).toBe(defaultConfig.encryption.keyIterations);
+      expect(config.performance.maxConcurrentOperations).toBe(defaultConfig.performance.maxConcurrentOperations);
+      expect(config.performance.memoryWarningThreshold).toBe(defaultConfig.performance.memoryWarningThreshold);
+      expect(config.cache.maxSize).toBe(defaultConfig.cache.maxSize);
+      expect(config.cache.defaultExpiry).toBe(defaultConfig.cache.defaultExpiry);
+      expect(config.autoSync?.interval).toBe(defaultConfig.autoSync?.interval);
+    });
+
+    it('still applies valid environment variable overrides', () => {
+      process.env.LITE_STORE_CHUNK_SIZE = '1048576';
+      process.env.LITE_STORE_SORT_METHODS = 'fast';
+      process.env.LITE_STORE_TIMEOUT = '0';
+      process.env.LITE_STORE_PERFORMANCE_MEMORY_WARNING_THRESHOLD = '0.65';
+      process.env.LITE_STORE_CACHE_DEFAULT_EXPIRY = '0';
+
+      ConfigManager.resetInstance();
+      const config = ConfigManager.getInstance().getConfig();
+
+      expect(config.chunkSize).toBe(1048576);
+      expect(config.sortMethods).toBe('fast');
+      expect(config.timeout).toBe(0);
+      expect(config.performance.memoryWarningThreshold).toBe(0.65);
+      expect(config.cache.defaultExpiry).toBe(0);
+    });
+  });
 });

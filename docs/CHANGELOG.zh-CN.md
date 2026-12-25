@@ -6,6 +6,18 @@
 
 ## [未发布]
 
+### 修复
+
+- **消除发布产物中的内联 TypeScript helper（#22 / PR #23）**：将 `tsconfig.js.json` 与 `tsconfig.cjs.json` 的 `target` 从 `es2015` 提升至 `es2020`（移除不再需要的 `downlevelIteration`），开启 `importHelpers: true`，并在 `dependencies` 中新增 `tslib`（`^2.9.1`，零传递依赖）。`dist/js` 现为 0 个内联 helper、0 处 `tslib` 导入并保留原生 `async/await`；`dist/cjs` 现为 0 个内联 helper，CJS 互操作 helper 改由 `require("tslib")` 共享。
+- **修复 `build:types` 静默空跑**：`tsconfig.types.json` 显式设置 `noEmit: false`（此前继承了 `expo/tsconfig.base.json` 的 `noEmit: true`）与 `declarationMap: false`（发布包不含 `src/`）。`tsconfig.js.json` 与 `tsconfig.cjs.json` 设置 `declaration: false`，统一由 `build:types` 生成一次 `dist/types`。
+- **补齐剩余 `process.env` 访问的 `typeof process !== 'undefined'` 保护**：`ConfigManager.mergeConfigFromEnvironment()`、`ConfigManager.mergeConfigFromFile()` 与 `src/expo-lite-data-store.ts` 中的 `warnOnIgnoredTableEngineOption()` 现已与其余模块保持一致，避免在无 `process` 全局的运行时抛出 `TypeError`。
+- **校验 `LITE_STORE_*` 环境变量解析**：`ConfigManager` 现对非数字、`NaN`、非有限值、含尾部非法字符、越界数值及非法 `LITE_STORE_SORT_METHODS` 枚举值记录警告并忽略，不再用 `NaN` 或非法字符串污染运行时配置。
+- **补充 `expoModuleLoader.ts` 空 `catch` 说明**：明确 `Function('return require')` 兜底分支在沙箱、CSP 受限或严格 Hermes 运行时可能被禁止。
+
+### 安全
+
+- **修复全部 10 条开放的 Dependabot 告警及 `semver` / `ws` dev 工具链告警（PR #23）**：在 `package.json` 中新增分版本范围 `overrides`——`cross-spawn@>=7: 7.1.1`、`glob@>=13: 14.0.6`、`minimatch@>=7: 11.0.10`、`node-forge: 1.4.4`、`terser@>=5: 5.51.3`、`semver@>=6 <7: 6.3.2`、`semver@>=7: 7.8.6`、`ws@>=7 <8: 7.5.14`、`ws@>=8: 8.23.0`，保留 `minimatch@3.1.5`、`brace-expansion@1.1.21` 与 Jest 的 `glob@7.2.3` 不变。远程 Dependabot 告警已清零，`npm audit --omit=dev` 保持 0 漏洞。`npm audit` 剩余 4 条 dev-only 项（`image-size`、`zod` 及级联的 `@expo/cli`、`expo`）需等待上游大版本升级。
+
 ## [4.0.1] - 2026-11-03
 
 ### 安全

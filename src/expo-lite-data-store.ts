@@ -235,7 +235,8 @@ let ignoredTableEngineOptionWarned = false;
  * ignored; surface that once in development instead of letting it look effective.
  */
 const warnOnIgnoredTableEngineOption = (options?: CommonOptions): void => {
-  if (ignoredTableEngineOptionWarned || process.env.NODE_ENV === 'production') {
+  const isProduction = typeof process !== 'undefined' && process.env?.NODE_ENV === 'production';
+  if (ignoredTableEngineOptionWarned || isProduction) {
     return;
   }
   if (!options || (options as { engine?: unknown }).engine === undefined) {
