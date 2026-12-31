@@ -1,6 +1,6 @@
 {
   "name": "expo-lite-data-store",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "main": "dist/cjs/index.js",
   "types": "dist/types/index.d.ts",
   "author": "QinIndexCode",
@@ -141,24 +141,24 @@
     }
   },
   "overrides": {
-    "brace-expansion@>=4": "5.0.12",
+    "brace-expansion@>=4": "5.1.6",
     "brace-expansion@<4": "1.1.21",
     "compression": "1.8.2",
     "cross-spawn@>=7": "7.1.1",
-    "glob@>=13": "14.0.6",
+    "glob@>=13": "15.0.14",
     "handlebars": "4.7.10",
-    "js-yaml": "4.3.2",
-    "minimatch@>=7": "11.0.10",
+    "js-yaml": "4.3.3",
+    "minimatch@>=7": "11.0.26",
     "nanoid": "3.3.18",
-    "node-forge": "1.4.4",
+    "node-forge": "1.5.0",
     "postcss": "8.5.26",
     "semver@>=6 <7": "6.3.2",
     "semver@>=7": "7.8.6",
     "shell-quote": "1.11.0",
     "source-map-js": "1.2.2",
     "terser@>=5": "5.51.3",
-    "ws@>=7 <8": "7.5.14",
-    "ws@>=8": "8.23.0",
+    "ws@>=7 <8": "7.5.16",
+    "ws@>=8": "8.23.4",
     "xcode": {
       "uuid": "11.1.1"
     }

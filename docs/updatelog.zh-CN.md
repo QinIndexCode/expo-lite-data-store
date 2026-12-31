@@ -2,6 +2,11 @@
 
 [README 入口](../README.md) | [English](./updatelog.en.md) | [消费者文档](../README.zh-CN.md)
 
+### 📅 2026-12-31 `v4.0.2` 构建链路修复、环境变量加固与 dev 工具链安全更新
+
+> 构建与运行时修复：解决 #22，将 `tsconfig.js.json` / `tsconfig.cjs.json` 的 `target` 提升至 `es2020`、开启 `importHelpers: true` 并在 `dependencies` 中新增 `tslib`（`^2.9.1`），实现 `dist/js` 与 `dist/cjs` 零内联 helper、`dist/js` 零 `tslib` 导入并保留原生 `async/await`；修复 `build:types` 静默空跑（`tsconfig.types.json` 设置 `noEmit: false`、`declarationMap: false`，JS/CJS 构建设置 `declaration: false`）；补齐剩余 `process.env` 访问的 `typeof process !== 'undefined'` 保护；为 `ConfigManager` 中的 `LITE_STORE_*` 环境变量增加严格数值与枚举校验。
+> 安全：更新分版本范围 dev 工具链 overrides（`brace-expansion@>=4: 5.1.6`、`cross-spawn@>=7: 7.1.1`、`glob@>=13: 15.0.14`、`js-yaml: 4.3.3`、`minimatch@>=7: 11.0.26`、`node-forge: 1.5.0`、`terser@>=5: 5.51.3`、`semver@>=6 <7: 6.3.2`、`semver@>=7: 7.8.6`、`ws@>=7 <8: 7.5.16`、`ws@>=8: 8.23.4`），关闭全部开放的 Dependabot 告警，同时保留 `minimatch@3.1.5`、`brace-expansion@1.1.21` 与 Jest 的 `glob@7.2.3`。`npm audit --omit=dev` 保持 0 漏洞。
+
 ### 📅 2026-11-03 `v4.0.1` dev 工具链安全整改与宿主写入路径性能
 
 > 安全：通过 `package.json` overrides 关闭默认分支上全部开放的 Dependabot 告警——`handlebars` 4.7.10（经 `ts-jest` 暴露的三个 JS 注入通告）、`shell-quote` 1.11.0（经 `react-devtools-core` 暴露的 `quote()` 命令注入）、`compression` 1.8.2（经 `@expo/cli` 暴露的提前断开内存泄漏）、`source-map-js` 1.2.2（经 `postcss` 暴露的事件循环 DoS）、分线钉版的 `brace-expansion`（`@>=4: 5.0.12` / `@<4: 1.1.21`，顺带修复此前裸钉破坏的 `minimatch@3` 花括号展开）与 `node-forge` 1.4.2（经 `@expo/code-signing-certificates` / `@expo/cli` 暴露的九条通告）；移除未使用的 `bcryptjs` 运行时依赖，`SECURITY.md` 受支持版本表与 4.x 对齐。以上包均为 dev 工具链专用——`npm audit --omit=dev` 保持 0 漏洞；`minimatch`（修复版跨大版本，3.x 线无修复）与 `deepmerge`（上游未发布修复版）作为已记录遗留保留。
