@@ -11,7 +11,7 @@ Translations and related documents:
 
 ## Supported Versions
 
-Only the current stable major line receives security fixes.
+Only the actively maintained release lines listed below receive security fixes.
 
 | Version   | Supported |
 | --------- | --------- |

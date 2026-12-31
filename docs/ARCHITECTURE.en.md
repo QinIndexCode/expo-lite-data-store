@@ -353,4 +353,6 @@ Key configuration options:
 - `performance.maxConcurrentOperations`: Max concurrent operations (default: 5)
 - `autoSync.enabled`: Periodic dirty-cache sync timer toggle for the `file-system` engine (default: false)
 
+Logger environment controls are separate from configuration merging: `EXPO_LITE_DATA_STORE_LOG_LEVEL` selects `silent|error|warn|info|debug` (non-test runtimes default to `warn`); tests are silent by default unless `EXPO_LITE_DATA_STORE_TEST_LOGS=1` is set.
+
 Logger environment controls are independent of the configuration merge: `EXPO_LITE_DATA_STORE_LOG_LEVEL` selects `silent|error|warn|info|debug` (default `warn` outside tests), while tests default to silence unless `EXPO_LITE_DATA_STORE_TEST_LOGS=1` is set.

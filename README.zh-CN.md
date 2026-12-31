@@ -492,6 +492,8 @@ const result = await db.verifyCountTable('users');
 | `LITE_STORE_AUTO_SYNC_ENABLED`                     | `autoSync.enabled`                    |
 | `LITE_STORE_AUTO_SYNC_INTERVAL`                    | `autoSync.interval`                   |
 
+非法的 `LITE_STORE_*` 数值（非数字、`NaN`、非有限值、含尾部非法字符或越界）以及未知的 `LITE_STORE_SORT_METHODS` 枚举值会被打印警告并忽略，不会覆盖默认配置。
+
 Logger 控制项独立于 `configManager`。`EXPO_LITE_DATA_STORE_LOG_LEVEL` 支持 `silent`、`error`、`warn`、`info`、`debug`，非测试环境默认 `warn`。测试默认静默，避免大规模测试撑满本地磁盘或 CI 日志；设置 `EXPO_LITE_DATA_STORE_TEST_LOGS=1` 可开启测试 `debug` 输出。
 
 ### 程序化配置
