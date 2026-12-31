@@ -334,14 +334,14 @@ Expo Lite Data Store 是基于 Expo File System 的轻量本地数据库方案�
 
 ## 8. 配置
 
-配置来源按优先级从高到低排列：
+配置来源按优先级从低到高排列：
 
-1. 配置管理器的程序化覆盖项（`setConfig()`、`updateConfig()` 或 `set()`）。
-2. React Native / Expo（以及测试）环境中第一个可用的运行时配置来源：`global.__expoConfig.extra.liteStore`、`expo-constants` 读取到的 `app.json` / app config `extra.liteStore`、`global.expo.extra.liteStore`、`global.liteStoreConfig`。这些是按上述顺序的回退来源，不会彼此合并。
-3. `LITE_STORE_*` 环境变量。
-4. 默认配置。
+1. 默认配置。
+2. `LITE_STORE_*` 环境变量。
+3. React Native / Expo（以及测试）环境中第一个可用的运行时配置来源：`global.__expoConfig.extra.liteStore`、`expo-constants` 读取到的 `app.json` / app config `extra.liteStore`、`global.expo.extra.liteStore`、`global.liteStoreConfig`。这些是按上述顺序的回退来源，不会彼此合并。
+4. 配置管理器的程序化覆盖项（`setConfig()`、`updateConfig()` 或 `set()`）。
 
-在非 React Native / Expo 且非测试的运行时，不会探测第 2 项，配置只由默认值、环境变量和程序化覆盖项组成。
+在非 React Native / Expo 且非测试的运行时，不会探测第 3 项，配置只由默认值、环境变量和程序化覆盖项组成。
 
 关键配置项：
 

@@ -492,6 +492,8 @@ The following keys are compatibility-reserved: no runtime consumer reads them to
 | `LITE_STORE_AUTO_SYNC_ENABLED`                     | `autoSync.enabled`                    |
 | `LITE_STORE_AUTO_SYNC_INTERVAL`                    | `autoSync.interval`                   |
 
+Invalid `LITE_STORE_*` numeric values (non-numeric, `NaN`, non-finite, trailing characters, or out-of-range) and unrecognized `LITE_STORE_SORT_METHODS` values are ignored with a warning so they do not overwrite defaults.
+
 Logger controls are separate from `configManager`. `EXPO_LITE_DATA_STORE_LOG_LEVEL` accepts `silent`, `error`, `warn`, `info`, or `debug`; non-test runtimes default to `warn`. Tests are silent by default so large suites do not flood local disks or CI logs; set `EXPO_LITE_DATA_STORE_TEST_LOGS=1` to enable test `debug` output.
 
 ### Programmatic configuration
