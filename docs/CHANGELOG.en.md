@@ -6,17 +6,19 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [4.0.2] - 2026-12-31
+
 ### Fixed
 
 - **Eliminated inlined TypeScript helpers in published builds (#22 / PR #23)**: raised `target` from `es2015` to `es2020` (removing redundant `downlevelIteration`) and enabled `importHelpers: true` in `tsconfig.js.json` and `tsconfig.cjs.json`, adding `tslib` (`^2.9.1`, zero transitive dependencies) to `dependencies`. `dist/js` now emits 0 inlined helpers and 0 `tslib` imports with native `async/await`; `dist/cjs` emits 0 inlined helpers and shares CJS interop helpers via `require("tslib")`.
-- **Fixed silent no-op `build:types` pipeline**: `tsconfig.types.json` now explicitly sets `noEmit: false` (it previously inherited `noEmit: true` from `expo/tsconfig.base.json`) and `declarationMap: false` (since `src/` is not shipped in the package tarball). `tsconfig.js.json` and `tsconfig.cjs.json` now set `declaration: false` so `dist/types` is emitted once by `build:types`.
-- **Guarded remaining `process.env` accesses against missing `globalThis.process`**: `ConfigManager.mergeConfigFromEnvironment()`, `ConfigManager.mergeConfigFromFile()`, and `warnOnIgnoredTableEngineOption()` in `src/expo-lite-data-store.ts` now check `typeof process !== 'undefined'`, matching the rest of the codebase and preventing `TypeError` in runtimes without a `process` global.
-- **Validated `LITE_STORE_*` environment variable parsing**: `ConfigManager` now rejects non-numeric, `NaN`, non-finite, trailing-garbage, out-of-range numeric values and unknown `LITE_STORE_SORT_METHODS` values with a warning instead of poisoning runtime config with `NaN` or invalid enum strings.
-- **Documented the empty `catch` in `expoModuleLoader.ts`**: clarified that the `Function('return require')` fallback may be blocked in sandboxed, CSP-restricted, or strict Hermes runtimes.
+- **Fixed silent no-op `build:types` pipeline (PR #24)**: `tsconfig.types.json` now explicitly sets `noEmit: false` (it previously inherited `noEmit: true` from `expo/tsconfig.base.json`) and `declarationMap: false` (since `src/` is not shipped in the package tarball). `tsconfig.js.json` and `tsconfig.cjs.json` now set `declaration: false` so `dist/types` is emitted once by `build:types`.
+- **Guarded remaining `process.env` accesses against missing `globalThis.process` (PR #24)**: `ConfigManager.mergeConfigFromEnvironment()`, `ConfigManager.mergeConfigFromFile()`, and `warnOnIgnoredTableEngineOption()` in `src/expo-lite-data-store.ts` now check `typeof process !== 'undefined'`, matching the rest of the codebase and preventing `TypeError` in runtimes without a `process` global.
+- **Validated `LITE_STORE_*` environment variable parsing (PR #24)**: `ConfigManager` now rejects non-numeric, `NaN`, non-finite, trailing-garbage, out-of-range numeric values and unknown `LITE_STORE_SORT_METHODS` values with a warning instead of poisoning runtime config with `NaN` or invalid enum strings.
+- **Documented the empty `catch` in `expoModuleLoader.ts` (PR #24)**: clarified that the `Function('return require')` fallback may be blocked in sandboxed, CSP-restricted, or strict Hermes runtimes.
 
 ### Security
 
-- **Resolved all 10 open Dependabot alerts plus `semver` / `ws` dev-toolchain advisories (PR #23)**: added version-scoped `overrides` in `package.json` — `cross-spawn@>=7: 7.1.1`, `glob@>=13: 14.0.6`, `minimatch@>=7: 11.0.10`, `node-forge: 1.4.4`, `terser@>=5: 5.51.3`, `semver@>=6 <7: 6.3.2`, `semver@>=7: 7.8.6`, `ws@>=7 <8: 7.5.14`, `ws@>=8: 8.23.0` — keeping `minimatch@3.1.5`, `brace-expansion@1.1.21`, and Jest's `glob@7.2.3` intact. Remote Dependabot alerts dropped to 0, and `npm audit --omit=dev` stays at 0 vulnerabilities. The remaining 4 dev-only `npm audit` findings (`image-size`, `zod`, and cascading `@expo/cli` / `expo`) require breaking upstream major upgrades.
+- **Resolved all open Dependabot alerts plus `semver` / `ws` / `js-yaml` / `glob` dev-toolchain advisories (PR #23 & 4.0.2 release)**: added/updated version-scoped `overrides` in `package.json` — `brace-expansion@>=4: 5.1.6`, `cross-spawn@>=7: 7.1.1`, `glob@>=13: 15.0.14`, `js-yaml: 4.3.3`, `minimatch@>=7: 11.0.26` (also closing `GHSA-p9q2-3w37-w9wr`), `node-forge: 1.5.0` (closing the 8 late-December alerts `#65`–`#72` alongside `#49`–`#51` and `#58`), `terser@>=5: 5.51.3`, `semver@>=6 <7: 6.3.2`, `semver@>=7: 7.8.6`, `ws@>=7 <8: 7.5.16`, `ws@>=8: 8.23.4` — keeping `minimatch@3.1.5`, `brace-expansion@1.1.21`, and Jest's `glob@7.2.3` intact. `npm audit --omit=dev` stays at 0 vulnerabilities. The remaining 4 dev-only `npm audit` findings (`image-size`, `zod`, and cascading `@expo/cli` / `expo`) require breaking upstream major upgrades.
 
 ## [4.0.1] - 2026-11-03
 
